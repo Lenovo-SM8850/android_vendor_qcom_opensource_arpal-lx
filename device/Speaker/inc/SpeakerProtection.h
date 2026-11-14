@@ -215,6 +215,9 @@ protected :
     static struct pal_device_info cps_device;
     void *viCustomPayload;
     size_t viCustomPayloadSize;
+#if PAL_VENDOR_SPEAKER_PROTECTION_EXTRA_TAIL_BYTES > 0
+    unsigned char vendorTail[PAL_VENDOR_SPEAKER_PROTECTION_EXTRA_TAIL_BYTES];
+#endif
 
 private :
 
