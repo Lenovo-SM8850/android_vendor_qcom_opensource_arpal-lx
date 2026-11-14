@@ -174,7 +174,14 @@ public:
     std::vector<std::pair<int32_t, std::string>>& getTxBEVecRef() { return txAifBackEnds; };
     bool getIsPauseRegistrationDone() { return isPauseRegistrationDone; };
     void setIsPauseRegistrationDone(bool isDone) { isPauseRegistrationDone = isDone; };
+#ifdef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
+    int registerArEvent(uint32_t, session_callback cb, uint64_t cookie,
+                        const std::vector<int>& pcmDevIds, bool is_register) {
+        return rm->registerMixerEventCallback(pcmDevIds, cb, cookie, is_register);
+    }
+#else
     int registerArEvent(uint32_t event_id, session_callback cb, uint64_t cookie, const std::vector<int>& pcmDevIds, bool is_register);
+#endif
     static void combinedCallback(uint64_t hdl, uint32_t event_id, void *data, uint32_t event_size);
 protected:
     std::mutex kvMutex;
@@ -196,16 +203,21 @@ protected:
         session_callback cb;
         uint64_t cookie;
     };
+#ifndef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
+    // Callback dispatch state added with the Stream mixer event callback rework.
     std::map<uint32_t, std::vector<ArCallbackData>> sessionCbMap;
     std::vector<SessionArRmCookie*> registeredCookies;
     std::mutex cbMapMutex;
     static std::mutex rmCookieRegistryMutex;
     static std::vector<SessionArRmCookie*> validRmCookies;
+#endif
 private:
     uint32_t getModuleInfo(const char *control, uint32_t tagId, uint32_t *miid, struct mixer_ctl **ctl, int *device);
     int setEffectParametersTKV(Stream *s, effect_pal_payload_t *effectPayload);
     int setEffectParametersNonTKV(Stream *s, effect_pal_payload_t *effectPayload);
+#ifndef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
     bool isCallbackRegistered = false;
+#endif
 
 };
 
