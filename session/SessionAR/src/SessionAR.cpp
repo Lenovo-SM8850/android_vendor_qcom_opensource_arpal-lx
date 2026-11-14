@@ -49,8 +49,10 @@ int SessionAR::extECRefCnt = 0;
 std::mutex SessionAR::extECMutex;
 std::mutex SessionAR::pauseMutex;
 std::condition_variable SessionAR::pauseCV;
+#ifndef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
 std::mutex SessionAR::rmCookieRegistryMutex;
 std::vector<SessionAR::SessionArRmCookie*> SessionAR::validRmCookies;
+#endif
 
 SessionAR::SessionAR() {
     int32_t ret = PayloadBuilder::init();
@@ -1056,6 +1058,7 @@ int32_t SessionAR::getCustomParam(custom_payload_uc_info_t* uc_info, std::string
     return status;
 }
 
+#ifndef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
 void SessionAR::combinedCallback(uint64_t hdl, uint32_t event_id, void *data, uint32_t event_size)
 {
     SessionArRmCookie *rmCookie = (SessionArRmCookie *)hdl;
@@ -1126,9 +1129,14 @@ void SessionAR::combinedCallback(uint64_t hdl, uint32_t event_id, void *data, ui
     PAL_DBG(LOG_TAG, "Exit: combinedCallback complete");
 }
 
+#endif
+
 int SessionAR::registerArEvent(uint32_t event_id, session_callback cb, uint64_t cookie,
                                const std::vector<int>& pcmDevIds, bool is_register)
 {
+#ifdef PAL_VENDOR_NO_STREAM_MIXER_EVENT_CALLBACK
+    return rm->registerMixerEventCallback(pcmDevIds, cb, cookie, is_register);
+#else
     int status = 0;
     std::unique_lock<std::mutex> lock(cbMapMutex);
 
@@ -1274,4 +1282,5 @@ int SessionAR::registerArEvent(uint32_t event_id, session_callback cb, uint64_t 
         }
     }
     return status;
+#endif
 }
