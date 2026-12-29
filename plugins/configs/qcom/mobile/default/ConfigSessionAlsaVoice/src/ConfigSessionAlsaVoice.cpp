@@ -35,7 +35,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 
 #define LOG_TAG "PAL: libsession_voice_config"
 
-#include <log/log.h>
+#include "PalCommon.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,7 +103,7 @@ int configVSID(Stream *s, SessionAlsaVoice *session, configType type __unused, u
         goto exit;
     }
     builder->getCustomPayload(&customPayload, &customPayloadSize);
-    PAL_DBG(LOG_TAG, "customPayload: %d customPayloadSize: %d", customPayload, customPayloadSize);
+    PAL_DBG(LOG_TAG, "customPayload: %p customPayloadSize: %zu", customPayload, customPayloadSize);
     status = rm->getVirtualAudioMixer(&mxr);
     if (status) {
         PAL_ERR(LOG_TAG, "mixer error");
