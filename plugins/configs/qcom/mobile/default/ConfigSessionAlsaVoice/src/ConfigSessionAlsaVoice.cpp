@@ -289,6 +289,9 @@ exit:
 
 bool canSkipRatPayloadError(Stream* s, std::shared_ptr<ResourceManager> rm)
 {
+#ifdef PAL_VENDOR_NO_IS_RAT_DISABLED
+    return false;
+#else
     std::vector<std::shared_ptr<Device>> associatedDevs;
     bool isScoNbWb = false;
 
@@ -306,6 +309,7 @@ bool canSkipRatPayloadError(Stream* s, std::shared_ptr<ResourceManager> rm)
     }
 
     return isScoNbWb;
+#endif
 }
 /**
  * Logic originally in SessionAlsaVoice::start(); after pcm_open()s, before pcm_start()s

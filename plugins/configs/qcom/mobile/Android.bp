@@ -141,6 +141,10 @@ cc_library_shared {
     owner: "qti",
     vendor: true,
 
+    cflags: select(soong_config_variable("qtiaudio", "no_is_rat_disabled"), {
+        true: ["-DPAL_VENDOR_NO_IS_RAT_DISABLED"],
+        default: [],
+    }),
     cppflags: ["-fexceptions"],
     rtti: true,
 
