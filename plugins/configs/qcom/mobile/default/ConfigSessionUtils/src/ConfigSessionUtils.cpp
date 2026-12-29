@@ -188,6 +188,7 @@ int reconfigCommon(Stream* streamHandle, void* pluginPayload)
     struct sessionToPayloadParam streamData = {};
     struct pal_device dAttr = {};
     Session* sess = nullptr;
+    Session* translationSess = nullptr;
     SessionAlsaPcm* session = nullptr;
     PayloadBuilder* builder = new PayloadBuilder();
     std::shared_ptr<ResourceManager> rmHandle = ResourceManager::getInstance();
@@ -271,29 +272,28 @@ int reconfigCommon(Stream* streamHandle, void* pluginPayload)
                 status = str->getStreamAttributes(&streamAttr);
                 if (status != 0) {
                     PAL_ERR(LOG_TAG, "stream get attributes failed");
-                    goto exit;
+                    continue;
                 }
                 if (streamAttr.type == PAL_STREAM_CALL_TRANSLATION && streamAttr.direction == PAL_AUDIO_OUTPUT) {
                     PAL_INFO(LOG_TAG, ": found rx translation stream to configure with stream_handle %pK", str);
-                    status = str->getAssociatedSession(&sess);
-                    if (!sess) {
+                    status = str->getAssociatedSession(&translationSess);
+                    if (status || !translationSess) {
                         PAL_ERR(LOG_TAG, "No associated session found for stream exist");
-                        status = -EINVAL;
-                        goto exit;
+                        continue;
                     }
-                    session = static_cast<SessionAlsaPcm*>(sess);
+                    session = static_cast<SessionAlsaPcm*>(translationSess);
                     if (!session) {
                         PAL_ERR(LOG_TAG, "Session Cast Failed");
-                        status = -EINVAL;
-                        goto exit;
+                        continue;
                     }
                     status = configureCallTranslationRxDeviceMFC(builder, mixerHandle, session, rmHandle);
                     if (status) {
                         PAL_ERR(LOG_TAG, "Failed to configure translation rx device mfc, status = %d", status);
-                        goto exit;
                     }
                 }
             }
+            /* An error of the translation stream must not stop the stream being switched */
+            status = 0;
         /* Configure MFC to match to device config */
         /* This has to be done after sending all mixer controls and before connect */
         if (PAL_STREAM_VOICE_CALL != sAttr.type) {
