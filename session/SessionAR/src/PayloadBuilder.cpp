@@ -3925,7 +3925,7 @@ exit:
     return status;
 }
 
-int PayloadBuilder::populateTagKeyVector(Stream *s, std::vector <std::pair<int,int>> &tkv, uint32_t tag, uint32_t* gsltag)
+int PayloadBuilder::populateTagKeyVector(Stream *s, std::vector <std::pair<int,int>> &tkv, PayloadTag tag, uint32_t* gsltag)
 {
     int status = 0;
     PAL_VERBOSE(LOG_TAG,"enter, tag 0x%x", tag);
@@ -3943,7 +3943,7 @@ int PayloadBuilder::populateTagKeyVector(Stream *s, std::vector <std::pair<int,i
         return status;
     }
 
-    switch (tag) {
+    switch (static_cast<uint32_t>(tag)) {
     case CRS_CALL_VOLUME:
        voldata = (struct pal_volume_data *)calloc(1, (sizeof(uint32_t) +
                          (sizeof(struct pal_channel_vol_kv) * (0xFFFF))));

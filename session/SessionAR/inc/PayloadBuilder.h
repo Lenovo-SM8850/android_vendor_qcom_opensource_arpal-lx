@@ -313,7 +313,12 @@ public:
     int populateDevicePPCkv(Stream *s, std::vector <std::pair<int,int>> &keyVector);
     int populateStreamCkv(Stream *s, std::vector <std::pair<int,int>> &keyVector, int tag, struct pal_volume_data **);
     int populateCalKeyVector(Stream *s, std::vector <std::pair<int,int>> &ckv, int tag);
-    int populateTagKeyVector(Stream *s, std::vector <std::pair<int,int>> &tkv, uint32_t tag, uint32_t* gsltag);
+#ifdef PAL_VENDOR_SIGNED_PAYLOAD_TAG
+    using PayloadTag = int;
+#else
+    using PayloadTag = uint32_t;
+#endif
+    int populateTagKeyVector(Stream *s, std::vector <std::pair<int,int>> &tkv, PayloadTag tag, uint32_t* gsltag);
     void payloadTimestamp(std::shared_ptr<std::vector<uint8_t>>& module_payload, size_t *size, uint32_t moduleId);
     static int init();
     static void endTag(void *userdata, const XML_Char *tag_name);
