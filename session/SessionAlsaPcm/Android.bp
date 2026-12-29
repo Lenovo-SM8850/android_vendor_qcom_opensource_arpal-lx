@@ -11,6 +11,10 @@ cc_library_shared {
     owner: "qti",
     vendor: true,
 
+    cflags: select(soong_config_variable("qtiaudio", "custom_speaker_degree"), {
+        true: ["-DPAL_VENDOR_CUSTOM_SPEAKER_DEGREE"],
+        default: [],
+    }),
     cppflags: ["-fexceptions"],
     rtti: true,
 

@@ -56,6 +56,13 @@
 #include <errno.h>
 #include <sys/klog.h>        /* Definition of SYSLOG_* constants */
 
+#ifdef PAL_VENDOR_CUSTOM_SPEAKER_DEGREE
+extern "C" {
+int pal_custom_spk_get_degree(void);
+int pal_custom_spk_set_degree(int degree);
+}
+#endif
+
 std::mutex SessionAlsaPcm::pcmLpmRefCntMtx;
 int SessionAlsaPcm::pcmLpmRefCnt = 0;
 
@@ -1373,6 +1380,10 @@ int SessionAlsaPcm::start(Stream * s)
         setInitialVolume();
     }
     mState = SESSION_STARTED;
+#ifdef PAL_VENDOR_CUSTOM_SPEAKER_DEGREE
+    // The amplifiers lose the channel order when a graph starts.
+    pal_custom_spk_set_degree(pal_custom_spk_get_degree());
+#endif
 
 exit:
     if (status != 0)
