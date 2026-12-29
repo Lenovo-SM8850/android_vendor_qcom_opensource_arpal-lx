@@ -80,6 +80,7 @@ enum AllKeyIds{
     TAG_KEY_ULTRASOUND_GAIN     = 0xE7000000,   /**< @h2xmle_name{UltrasoundGain} */
     PROXY_RX_TYPE               = 0xE7010000,   /**< @h2xmle_name{ProxyRxType} */
     MMA_MODEL_TYPE              = 0xE7030000,   /**< @h2xmle_name{MMA_MODEL_TYPE} */
+    TRANSLATION_RX_GAIN_VALUES  = 0xE7050000,   /**< @h2xmle_name{TranslationRxGain} */
 };
 
 
@@ -846,6 +847,18 @@ enum Key_Values_UltrasoundGain {
 };
 
 /**
+    @h2xmlk_key         {TRANSLATION_RX_GAIN_VALUES}
+    @h2xmlk_description {Call translation RX gain by output device}
+*/
+enum Key_Values_TranslationRxGain {
+    GAIN_HANDSET    = 0xE7050001,
+    GAIN_SPEAKER    = 0xE7050002,
+    GAIN_HEADPHONE  = 0xE7050003,
+    GAIN_USB        = 0xE7050004,
+    GAIN_BT         = 0xE7050005,
+};
+
+/**
     @h2xmlk_key         {PROXY_RX_TYPE}
     @h2xmlk_description {Key for proxy record type}
     @range              {0xE7010001..0xE701FFFF}
@@ -1006,6 +1019,7 @@ enum Tag_Definitions {
     TAG_MODULE_SDZ                  = 0xC0000064, /**< @h2xmle_name {"module_sdz"} @h2xmle_description {Tag to be used to identify the MIID of speaker diarization module} */
     MODULE_SA_HDT                   = 0xC0000066, /**< @h2xmle_name {"module_sa_hdt"} @h2xmle_description {Tag to be used to identify the MIID of spatializer headtracking module} */
     MODULE_SPATIAL_AUDIO            = 0xC0000067, /**< @h2xmle_name {"module_spatial_audio"} @h2xmle_description {Tag to be used to identify the MIID of spatializer module} */
+    TAG_TRANSLATION_RX_GAIN         = 0xC0000068, /**< @h2xmle_name {"translation_rx_gain"} */
     TAG_VOICE_NS_RX_CONFIG          = 0xC000006C, /**< @h2xmle_name {"module_voice_ns_rx_config"} @h2xmle_description {Tag to be used to set dynamic transition mode on FNN_NS module} */
 };
 typedef enum Tag_Definitions Tag_Definitions;
